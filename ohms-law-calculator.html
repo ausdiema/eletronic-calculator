@@ -28,16 +28,22 @@
   <!-- Schema: FAQ -->
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-    {"@type":"Question","name":"What is Ohm's Law?",
-     "acceptedAnswer":{"@type":"Answer","text":"Ohm's Law states that voltage equals current multiplied by resistance: V = I × R. It describes the relationship between these three fundamental electrical quantities in a resistive circuit."}},
-    {"@type":"Question","name":"How do I calculate resistance with Ohm's Law?",
-     "acceptedAnswer":{"@type":"Answer","text":"Rearrange the formula to R = V / I. Divide voltage (volts) by current (amperes) to get resistance in ohms (Ω)."}},
-    {"@type":"Question","name":"What is the unit of resistance?",
-     "acceptedAnswer":{"@type":"Answer","text":"The unit of resistance is the ohm, written as Ω (omega). It is named after physicist Georg Simon Ohm."}},
+    {"@type":"Question","name":"What is Ohm's Law in simple terms?",
+     "acceptedAnswer":{"@type":"Answer","text":"V = I × R. 12 V across 6 Ω pushes 2 A of current. Applies only to resistors — diodes, LEDs and transistors are non-linear."}},
+    {"@type":"Question","name":"How do I calculate current from voltage and resistance?",
+     "acceptedAnswer":{"@type":"Answer","text":"I = V / R. Example: 9 V across 330 Ω = 27.3 mA. Shortcut: V divided by kΩ gives mA directly."}},
+    {"@type":"Question","name":"How do I calculate the resistance I need?",
+     "acceptedAnswer":{"@type":"Answer","text":"R = V / I. For 10 mA from 5 V: R = 500 Ω → use 470 Ω or 510 Ω (E24). This is the core LED resistor calculation."}},
+    {"@type":"Question","name":"What is the power formula related to Ohm's Law?",
+     "acceptedAnswer":{"@type":"Answer","text":"P = V × I, and equivalently P = I² × R or P = V² / R. Example: 100 Ω across 12 V dissipates 1.44 W at 120 mA — a 1/4 W resistor would overheat."}},
     {"@type":"Question","name":"Does Ohm's Law work for AC circuits?",
-     "acceptedAnswer":{"@type":"Answer","text":"Ohm's Law applies to resistors in AC circuits. For capacitors and inductors, impedance (Z) replaces resistance: V = I × Z."}},
-    {"@type":"Question","name":"What happens if resistance is zero?",
-     "acceptedAnswer":{"@type":"Answer","text":"Zero resistance means a short circuit. In theory, current becomes infinite. In practice, wire resistance and the power source limit the current, but short circuits are dangerous and can damage components."}}
+     "acceptedAnswer":{"@type":"Answer","text":"Yes for resistors — use RMS values consistently. For capacitors and inductors replace R with impedance Z: V = I × Z. A 100 µF cap at 50 Hz has Z ≈ 31.8 Ω."}},
+    {"@type":"Question","name":"What happens in a short circuit according to Ohm's Law?",
+     "acceptedAnswer":{"@type":"Answer","text":"As R → 0, I → ∞ until limited by wiring and battery internal resistance. A 9 V alkaline (~2 Ω internal) shorts at 4.5 A. A car battery (0.01 Ω) delivers 900+ A."}},
+    {"@type":"Question","name":"What are the units — and how do I convert kΩ, mA, mV?",
+     "acceptedAnswer":{"@type":"Answer","text":"Volts, amperes, ohms. 1 kΩ = 1000 Ω, 1 mA = 0.001 A, 1 mV = 0.001 V. Shortcut: V = mA × kΩ. Example: 2 mA × 4.7 kΩ = 9.4 V."}},
+    {"@type":"Question","name":"Where does Ohm's Law not apply?",
+     "acceptedAnswer":{"@type":"Answer","text":"Non-ohmic devices: diodes, LEDs, transistors, incandescent bulbs (a 60 W / 240 V lamp is 70 Ω cold, 960 Ω hot) and thermistors. V = I × R only holds at a specific operating point."}}
   ]}
   </script>
 
@@ -301,24 +307,36 @@
     <h2>Frequently Asked Questions</h2>
 
     <div class="faq-item">
-      <div class="faq-q" onclick="toggleFaq(this)">What is Ohm's Law? <span class="faq-arrow">▼</span></div>
-      <div class="faq-a">Ohm's Law states that V = I × R — voltage equals current multiplied by resistance. It describes how these three quantities relate in any resistive electrical circuit.</div>
+      <div class="faq-q" onclick="toggleFaq(this)">What is Ohm's Law in simple terms? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a"><strong>V = I × R</strong>. Voltage equals current multiplied by resistance. Example: 12 V across 6 Ω pushes 2 A through the resistor. The law applies to resistors only — diodes, LEDs and transistors are non-linear and don't follow it.</div>
     </div>
     <div class="faq-item">
-      <div class="faq-q" onclick="toggleFaq(this)">How do I calculate resistance? <span class="faq-arrow">▼</span></div>
-      <div class="faq-a">Use R = V ÷ I. Divide the voltage (volts) by the current (amperes). The result is in ohms (Ω). Example: 12V ÷ 0.5A = 24Ω.</div>
+      <div class="faq-q" onclick="toggleFaq(this)">How do I calculate current from voltage and resistance? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a"><strong>I = V / R</strong>. Example: 9 V across 330 Ω gives 9 / 330 ≈ 27.3 mA. Handy shortcut: divide volts by kilohms and you get the current directly in milliamps.</div>
     </div>
     <div class="faq-item">
-      <div class="faq-q" onclick="toggleFaq(this)">What unit is resistance measured in? <span class="faq-arrow">▼</span></div>
-      <div class="faq-a">Resistance is measured in ohms, written as Ω (omega). Larger values are expressed in kilohms (kΩ = 1,000Ω) or megohms (MΩ = 1,000,000Ω).</div>
+      <div class="faq-q" onclick="toggleFaq(this)">How do I calculate the resistance I need? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a"><strong>R = V / I</strong>. Example: for 10 mA from 5 V, R = 5 / 0.010 = 500 Ω → use 470 Ω or 510 Ω from the E24 series. This is the core calculation behind every LED current-limiting resistor.</div>
     </div>
     <div class="faq-item">
-      <div class="faq-q" onclick="toggleFaq(this)">Does Ohm's Law apply to AC circuits? <span class="faq-arrow">▼</span></div>
-      <div class="faq-a">Ohm's Law applies directly to resistors in AC circuits. For capacitors and inductors, impedance (Z) replaces resistance. The formula becomes V = I × Z.</div>
+      <div class="faq-q" onclick="toggleFaq(this)">What is the power formula related to Ohm's Law? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a"><strong>P = V × I</strong>, and equivalently <strong>P = I² × R</strong> or <strong>P = V² / R</strong>. Example: 100 Ω across 12 V draws 120 mA and dissipates 12²/100 = 1.44 W — a 1/4 W resistor would overheat here; use 2 W.</div>
     </div>
     <div class="faq-item">
-      <div class="faq-q" onclick="toggleFaq(this)">What is a short circuit? <span class="faq-arrow">▼</span></div>
-      <div class="faq-a">A short circuit has near-zero resistance. According to Ohm's Law, this causes very high current (I = V ÷ ~0), which can damage components or cause fires. Always protect circuits with fuses.</div>
+      <div class="faq-q" onclick="toggleFaq(this)">Does Ohm's Law work for AC circuits? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Yes for pure resistors, as long as you use RMS values consistently for V and I. For capacitors and inductors, replace R with impedance Z: <strong>V = I × Z</strong>. Example: a 100 µF capacitor at 50 Hz has Z ≈ 31.8 Ω.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What happens in a short circuit according to Ohm's Law? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">As R → 0, I → ∞, until the wiring and the source's internal resistance step in. A 9 V alkaline cell (~2 Ω internal) shorts at ~4.5 A. A car battery (~0.01 Ω) can deliver 900+ A — enough to melt tools. Always fuse your circuits.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What are the units — and how do I convert kΩ, mA, mV? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Base SI units: volts (V), amperes (A), ohms (Ω). 1 kΩ = 1000 Ω, 1 mA = 0.001 A, 1 mV = 0.001 V. Useful shortcut: <strong>V = mA × kΩ</strong>, no unit conversion needed. Example: 2 mA × 4.7 kΩ = 9.4 V.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Where does Ohm's Law not apply? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Non-ohmic devices: diodes, LEDs, transistors, incandescent bulbs (a 60 W / 240 V lamp is 70 Ω cold but 960 Ω hot) and thermistors. V = I × R still works at a specific operating point, but R itself changes with current, temperature or voltage.</div>
     </div>
   </div>
 

@@ -36,50 +36,66 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "Why does an LED need a resistor?",
+            "name": "Why does my LED burn out without a resistor?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "An LED has a nearly fixed forward voltage drop (typically 2.0–3.5 V). Without a resistor the excess supply voltage would drive unlimited current through the LED, destroying it within milliseconds. A series resistor limits the current to a safe operating level, usually 10–20 mA for standard LEDs."
+              "text": "An LED is a diode: current rises exponentially above the forward voltage, destroying it within milliseconds. A series resistor drops the excess supply voltage. Example: a 2 V red LED at 20 mA from 5 V needs R = (5 − 2) / 0.02 = 150 Ω."
             }
           },
           {
             "@type": "Question",
-            "name": "What is the formula for the LED resistor?",
+            "name": "What is the LED current-limiting resistor formula?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "R = (V_supply − V_f) / I_f, where V_supply is the supply voltage, V_f is the LED forward voltage, and I_f is the desired forward current in amperes."
+              "text": "R = (Vs − N × Vf) / If. Example: 12 V supply with 3 white LEDs (Vf = 3.2 V) in series at 20 mA → R = (12 − 9.6) / 0.02 = 120 Ω. Always round UP to the next standard value."
             }
           },
           {
             "@type": "Question",
-            "name": "What forward voltage should I use for a standard red LED?",
+            "name": "What resistor do I need for a 5 V LED circuit?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "A standard red LED has a forward voltage of about 1.8–2.2 V. Use 2.0 V as a safe default. Blue, white and green LEDs typically require 3.0–3.5 V."
+              "text": "At 20 mA from 5 V: red/yellow/green (Vf ≈ 2 V) = 150 Ω; blue/white (Vf ≈ 3.2 V) = 100 Ω; UV (Vf ≈ 3.5 V) = 82 Ω; IR (Vf ≈ 1.5 V) = 180 Ω."
             }
           },
           {
             "@type": "Question",
-            "name": "How do I calculate the resistor for multiple LEDs in series?",
+            "name": "What wattage resistor should I use for an LED?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "For LEDs in series, add up all the forward voltages: R = (V_supply − N × V_f) / I_f, where N is the number of LEDs. The same current flows through all LEDs in series, so only one resistor is needed."
+              "text": "P = (Vs − N × Vf) × If, then double for margin. Most 5 V / 20 mA circuits use 1/8 W or 1/4 W. At 24 V with a red LED at 20 mA, the resistor dissipates ~440 mW — use 1/2 W or 1 W."
             }
           },
           {
             "@type": "Question",
-            "name": "What resistor wattage do I need?",
+            "name": "How many LEDs can I wire in series on 12 V?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The minimum resistor power rating is P = (V_supply − V_f) × I_f. For safety, choose a resistor rated at least twice this value. For most 5 V circuits with 20 mA LEDs a standard 1/4 W (0.25 W) resistor is more than sufficient."
+              "text": "Leave 1–2 V headroom for the resistor. White/blue (Vf = 3.2 V): 3 LEDs in series (9.6 V) + 120 Ω resistor. Red (Vf = 2 V): up to 5 LEDs in series."
             }
           },
           {
             "@type": "Question",
-            "name": "What happens if I use a resistor that is too small?",
+            "name": "Can I connect LEDs in parallel with one resistor?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "A resistor that is too small allows too much current to flow, which overheats and burns out the LED quickly. Always round up to the next standard E12 or E24 resistor value if the calculated value falls between standard sizes."
+              "text": "Not reliably. Different Vf values cause one LED to hog current and fail — the rest then follow in a cascade. Give each LED its own resistor, or use a constant-current driver."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens if the resistor value is slightly off?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Small overshoots in resistance are fine. The danger is a too-small resistor: 100 Ω instead of 150 Ω pushes an LED from 20 mA to 30 mA, dimming it over time. Always round UP."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need a resistor for an LED on a battery?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Almost always yes. Exception: a CR2032 coin cell, whose internal resistance limits current. For AA or 18650 cells always use a resistor. Example: 2× AA (3 V) with a red LED (Vf = 2 V) at 10 mA needs 100 Ω."
             }
           }
         ]
@@ -480,71 +496,86 @@
 
     <div class="faq-item">
       <div class="faq-q" onclick="toggleFaq(this)">
-        Why does an LED need a resistor?
+        Why does my LED burn out without a resistor?
         <span class="arrow">▾</span>
       </div>
       <div class="faq-a">
-        An LED has a nearly fixed forward voltage drop (typically 2.0–3.5 V). Without a resistor the excess supply voltage would drive unlimited current through the LED, destroying it within milliseconds. A series resistor limits the current to a safe operating level, usually 10–20 mA for standard LEDs.
+        An LED is a diode — current rises exponentially above its forward voltage V<sub>f</sub>, destroying the junction within milliseconds. A series resistor drops the excess supply voltage and limits current to a safe 10–20 mA. Example: a 2 V red LED at 20 mA from 5 V needs <strong>R = (5 − 2) / 0.02 = 150 Ω</strong>.
       </div>
     </div>
 
     <div class="faq-item">
       <div class="faq-q" onclick="toggleFaq(this)">
-        What is the LED resistor formula?
+        What is the LED current-limiting resistor formula?
         <span class="arrow">▾</span>
       </div>
       <div class="faq-a">
-        <strong>R = (V<sub>S</sub> − N × V<sub>f</sub>) / I<sub>f</sub></strong><br><br>
-        V<sub>S</sub> = supply voltage, V<sub>f</sub> = LED forward voltage, N = number of LEDs in series, I<sub>f</sub> = desired current in amperes. This is simply Ohm's Law applied to the voltage drop across the resistor.
+        <strong>R = (V<sub>s</sub> − N × V<sub>f</sub>) / I<sub>f</sub></strong><br><br>
+        V<sub>s</sub> = supply voltage, V<sub>f</sub> = LED forward voltage, N = LEDs in series, I<sub>f</sub> = desired current in amperes. Example: 12 V with 3 white LEDs (V<sub>f</sub> = 3.2 V) at 20 mA → R = (12 − 9.6) / 0.02 = 120 Ω. Always round <strong>UP</strong> to the next standard value.
       </div>
     </div>
 
     <div class="faq-item">
       <div class="faq-q" onclick="toggleFaq(this)">
-        What forward voltage should I use for different LED colors?
+        What resistor do I need for a 5 V LED circuit?
         <span class="arrow">▾</span>
       </div>
       <div class="faq-a">
-        Typical forward voltages at 20 mA:<br><br>
-        • Red: 1.8–2.2 V (use 2.0 V)<br>
-        • Orange / Yellow: 2.0–2.2 V<br>
-        • Green (standard): 2.0–2.2 V<br>
-        • Green (high-efficiency): 3.0–3.5 V<br>
-        • Blue: 3.0–3.5 V<br>
-        • White: 3.0–3.5 V<br>
-        • UV (400 nm): 3.5–4.0 V<br>
-        • IR (850–940 nm): 1.2–1.7 V<br><br>
-        Always check the LED datasheet for the exact V<sub>f</sub> at your target current.
+        At 20 mA from 5 V:<br><br>
+        • Red / yellow / green (V<sub>f</sub> ≈ 2 V) → <strong>150 Ω</strong><br>
+        • Blue / white (V<sub>f</sub> ≈ 3.2 V) → <strong>100 Ω</strong><br>
+        • UV (V<sub>f</sub> ≈ 3.5 V) → <strong>82 Ω</strong><br>
+        • IR (V<sub>f</sub> ≈ 1.5 V) → <strong>180 Ω</strong>
       </div>
     </div>
 
     <div class="faq-item">
       <div class="faq-q" onclick="toggleFaq(this)">
-        How many LEDs can I wire in series?
+        What wattage resistor should I use for an LED?
         <span class="arrow">▾</span>
       </div>
       <div class="faq-a">
-        You can connect as many LEDs in series as you like, as long as the total forward voltage of all LEDs is at least 1–2 V less than the supply voltage. For example, with a 12 V supply and white LEDs (V<sub>f</sub> = 3.3 V each), you can safely wire 3 LEDs in series (3 × 3.3 = 9.9 V, leaving 2.1 V for the resistor).
+        <strong>P = (V<sub>s</sub> − N × V<sub>f</sub>) × I<sub>f</sub></strong>, then double for safety margin. Most 5 V / 20 mA circuits use a 1/8 W or 1/4 W resistor. At 24 V with a red LED at 20 mA the resistor dissipates ~440 mW — use 1/2 W or 1 W.
       </div>
     </div>
 
     <div class="faq-item">
       <div class="faq-q" onclick="toggleFaq(this)">
-        What resistor wattage do I need?
+        How many LEDs can I wire in series on 12 V?
         <span class="arrow">▾</span>
       </div>
       <div class="faq-a">
-        Minimum power rating: <strong>P = (V<sub>S</sub> − N × V<sub>f</sub>) × I<sub>f</sub></strong>. Choose at least double this for a safety margin. In most 5 V / 20 mA circuits the resistor dissipates only 60 mW — a standard ¼ W (0.25 W) resistor is easily sufficient.
+        Leave 1–2 V of headroom for the resistor. White / blue (V<sub>f</sub> = 3.2 V): 3 LEDs in series (9.6 V) + 120 Ω resistor. Red (V<sub>f</sub> = 2 V): up to 5 LEDs in series.
       </div>
     </div>
 
     <div class="faq-item">
       <div class="faq-q" onclick="toggleFaq(this)">
-        What happens if I use a resistor that is too small?
+        Can I connect LEDs in parallel with one resistor?
         <span class="arrow">▾</span>
       </div>
       <div class="faq-a">
-        Too much current flows, the LED overheats and its lifetime drops dramatically — often failing within seconds at extreme overcurrent. Always round calculated values <em>up</em> to the next standard resistor size. Never round down.
+        Not reliably. Small differences in V<sub>f</sub> cause one LED to hog current, overheat and fail — then the others follow in a cascade. Give each LED its own resistor, or use a constant-current driver.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        What happens if the resistor value is slightly off?
+        <span class="arrow">▾</span>
+      </div>
+      <div class="faq-a">
+        Small overshoots in resistance are harmless — the LED is just a bit dimmer. The danger is a too-small resistor: 100 Ω instead of 150 Ω pushes current from 20 mA to 30 mA, slowly dimming the LED over time. Always round <strong>UP</strong>, never down.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        Do I need a resistor for an LED on a battery?
+        <span class="arrow">▾</span>
+      </div>
+      <div class="faq-a">
+        Almost always yes. The one common exception is a CR2032 coin cell, whose internal resistance already limits the current. For AA or 18650 cells always use a resistor. Example: 2× AA (3 V) with a red LED (V<sub>f</sub> = 2 V) at 10 mA needs 100 Ω.
       </div>
     </div>
   </section>

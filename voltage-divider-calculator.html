@@ -36,42 +36,66 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "What is a voltage divider?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "A voltage divider is a simple circuit with two resistors in series connected to a supply voltage. The output voltage is taken from the junction between the two resistors. The output is always a fraction of the input, determined by the ratio of the two resistor values."
-            }
-          },
-          {
-            "@type": "Question",
             "name": "What is the voltage divider formula?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Vout = Vin × R2 / (R1 + R2). R1 is the top resistor (connected to supply), R2 is the bottom resistor (connected to ground). The output voltage is taken across R2."
+              "text": "Vout = Vin × R2 / (R1 + R2). Example: Vin = 12 V, R1 = 10 kΩ, R2 = 3.3 kΩ gives Vout ≈ 2.98 V — common way to scale 12 V to 3.3 V ADC input."
             }
           },
           {
             "@type": "Question",
-            "name": "When does the voltage divider formula become inaccurate?",
+            "name": "How do I pick R1 and R2 for a specific output voltage?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The formula assumes no load current. When a load is connected to Vout, it effectively adds a parallel resistance to R2, lowering the output voltage. The formula is accurate when the load resistance is at least 10× larger than R2."
+              "text": "Rearrange to R1 = R2 × (Vin − Vout) / Vout. Pick R2 from E12 (1-100 kΩ), calculate R1, round to E12/E24. Example: 9 V to 5 V with R2 = 10 kΩ gives R1 = 8 kΩ → use 8.2 kΩ."
             }
           },
           {
             "@type": "Question",
-            "name": "How do I choose R1 and R2 for a given output voltage?",
+            "name": "Why is my voltage divider output lower than calculated?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "From Vout = Vin × R2 / (R1 + R2) you can derive the ratio R2/R1 = Vout / (Vin − Vout). Choose a standard resistor value for R2 and calculate R1 = R2 × (Vin − Vout) / Vout, then round to the nearest standard E12 or E24 value."
+              "text": "Formula assumes zero load current. Keep load impedance at least 10× R2 for less than 10% error. For low-impedance loads, buffer with an op-amp."
             }
           },
           {
             "@type": "Question",
-            "name": "Can a voltage divider supply current to a circuit?",
+            "name": "What resistor values are best — low or high?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Only for very small loads. The output impedance of a voltage divider equals R1 in parallel with R2. Under load, the output voltage drops. For powering circuits use a voltage regulator instead; use a voltage divider only for biasing or signal conditioning."
+              "text": "Trade-off between wasted current and loading error. 10 kΩ – 100 kΩ total is sweet spot for microcontroller ADCs."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use a voltage divider to power a microcontroller?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Output impedance too high — load current collapses voltage. Use LM317, 7805 or buck converter for power; dividers are for signal-level only."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I scale 12 V down to 5 V or 3.3 V for an Arduino?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For 5 V Arduino: R1 = 10 kΩ, R2 = 6.8 kΩ gives ~4.86 V. For 3.3 V ESP32: R1 = 10 kΩ, R2 = 3.9 kΩ gives ~3.37 V. Add 100 nF cap to ground."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the output impedance of a voltage divider?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Zout = R1 ∥ R2 = (R1 × R2) / (R1 + R2). Two 10 kΩ gives Zout = 5 kΩ. Keep below 10 kΩ for fast ADC sampling or buffer."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does a voltage divider work with AC signals?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes for resistive dividers within bandwidth. Stray capacitance across R1 forms low-pass filter — 100 kΩ/100 kΩ with 5 pF rolls off above ~640 kHz."
             }
           }
         ]
@@ -427,28 +451,43 @@
     <h2>Frequently Asked Questions</h2>
 
     <div class="faq-item">
-      <div class="faq-q" onclick="toggleFaq(this)">What is a voltage divider?<span class="arrow">▾</span></div>
-      <div class="faq-a">A voltage divider is a simple circuit with two resistors in series. The output is tapped from the junction between them. It produces an output voltage that is a fixed fraction of the input — set by the ratio R2 / (R1 + R2). Common uses include ADC input scaling, sensor biasing, and reference voltage generation.</div>
-    </div>
-
-    <div class="faq-item">
       <div class="faq-q" onclick="toggleFaq(this)">What is the voltage divider formula?<span class="arrow">▾</span></div>
-      <div class="faq-a"><strong>V<sub>out</sub> = V<sub>in</sub> × R2 / (R1 + R2)</strong><br><br>R1 is the top resistor (between supply and output), R2 is the bottom resistor (between output and ground). Output is measured across R2.</div>
+      <div class="faq-a"><strong>V<sub>out</sub> = V<sub>in</sub> × R2 / (R1 + R2)</strong><br><br>R1 is the resistor between supply and output, R2 is the resistor between output and ground. Example: with V<sub>in</sub> = 12 V, R1 = 10 kΩ and R2 = 3.3 kΩ, V<sub>out</sub> = 12 × 3300 / 13300 ≈ 2.98 V — a standard way to scale 12 V down to a safe 3.3 V ADC input.</div>
     </div>
 
     <div class="faq-item">
-      <div class="faq-q" onclick="toggleFaq(this)">When does the formula become inaccurate?<span class="arrow">▾</span></div>
-      <div class="faq-a">The formula assumes an unloaded output. When a load (like a microcontroller pin or sensor) is connected, it draws current through R2, lowering V<sub>out</sub>. The error stays below 10% when the load resistance is at least 10× larger than R2. For low-impedance loads, use an op-amp buffer after the divider.</div>
+      <div class="faq-q" onclick="toggleFaq(this)">How do I pick R1 and R2 for a specific output voltage?<span class="arrow">▾</span></div>
+      <div class="faq-a">Rearrange to <strong>R1 = R2 × (V<sub>in</sub> − V<sub>out</sub>) / V<sub>out</sub></strong>. Pick R2 from the E12 series (1 kΩ – 100 kΩ), then calculate R1 and round to the nearest E12/E24 value. Example: 9 V to 5 V with R2 = 10 kΩ gives R1 = 8 kΩ → use 8.2 kΩ, giving V<sub>out</sub> ≈ 4.95 V.</div>
     </div>
 
     <div class="faq-item">
-      <div class="faq-q" onclick="toggleFaq(this)">Can I use a voltage divider to power a circuit?<span class="arrow">▾</span></div>
-      <div class="faq-a">No — not reliably. A voltage divider has high output impedance (R1 ∥ R2), so any load current causes the voltage to drop. For powering circuits, use a linear voltage regulator (LM7805, LM317) or a switching regulator instead. Voltage dividers are only suitable for signal conditioning and biasing.</div>
+      <div class="faq-q" onclick="toggleFaq(this)">Why is my voltage divider output lower than calculated?<span class="arrow">▾</span></div>
+      <div class="faq-a">You're loading it. The formula assumes zero current drawn. Keep the load impedance at least <strong>10× R2</strong> for less than 10% error. Example: a 10 kΩ/10 kΩ divider from 5 V ideally gives 2.5 V, but a 10 kΩ load drops it to 1.67 V. Either reduce R values or buffer with an op-amp.</div>
     </div>
 
     <div class="faq-item">
-      <div class="faq-q" onclick="toggleFaq(this)">How do I choose resistor values?<span class="arrow">▾</span></div>
-      <div class="faq-a">Two rules:<br><br>1. <strong>Ratio</strong>: R2 / (R1 + R2) must equal V<sub>out</sub> / V<sub>in</sub>. Start with a standard R2 value, then calculate R1.<br>2. <strong>Total resistance</strong>: Higher total resistance (R1+R2) means less idle current (more efficient), but higher output impedance (worse with loads). 10–100 kΩ total is a good starting range for most digital circuits.</div>
+      <div class="faq-q" onclick="toggleFaq(this)">What resistor values are best — low or high?<span class="arrow">▾</span></div>
+      <div class="faq-a">Trade-off between wasted current and loading error. Low resistance (1 kΩ + 1 kΩ at 12 V) wastes 6 mA continuously. High resistance (1 MΩ) is noise-sensitive. For microcontroller ADCs, 10 kΩ – 100 kΩ total is the sweet spot.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Can I use a voltage divider to power a microcontroller?<span class="arrow">▾</span></div>
+      <div class="faq-a">No. A divider for 50 mA at 3.3 V from 12 V would need tiny resistors dissipating ~1.6 W continuously, and voltage collapses under load. Dividers are for signal-level only (ADC scaling, bias references). For powering circuits use LM317, 7805, or a buck converter.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">How do I scale 12 V down to 5 V or 3.3 V for an Arduino?<span class="arrow">▾</span></div>
+      <div class="faq-a">For 5 V Arduino: R1 = 10 kΩ, R2 = 6.8 kΩ gives V<sub>out</sub> ≈ 4.86 V. For 3.3 V ESP32/STM32: R1 = 10 kΩ, R2 = 3.9 kΩ gives V<sub>out</sub> ≈ 3.37 V. Add a 100 nF cap from V<sub>out</sub> to ground. Only works for sensing — not for bidirectional logic lines.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What is the output impedance of a voltage divider?<span class="arrow">▾</span></div>
+      <div class="faq-a"><strong>Z<sub>out</sub> = R1 ∥ R2 = (R1 × R2) / (R1 + R2)</strong>. Two 10 kΩ resistors give Z<sub>out</sub> = 5 kΩ. This Thévenin resistance determines how much the output sags under load. For fast ADC sampling, keep Z<sub>out</sub> below ~10 kΩ or add a buffer.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Does a voltage divider work with AC signals?<span class="arrow">▾</span></div>
+      <div class="faq-a">Yes for purely resistive dividers, within circuit bandwidth. Stray capacitance across R1 forms a low-pass filter with R2 — a 100 kΩ/100 kΩ divider with 5 pF stray C rolls off above ~640 kHz. For HF or scope-probe use, add a compensating cap across R1.</div>
     </div>
   </section>
 
