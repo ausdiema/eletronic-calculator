@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fuse Sizing Calculator — Circuit Protection</title>
+  <meta name="description" content="Free fuse sizing calculator for resistive, motor, capacitive and transformer loads. NEC-compliant with standard IEC and US fuse sizes. Instant rating recommendation." />
+  <link rel="canonical" href="https://electronics-calc.com/fuse-sizing-calculator.html" />
+  <meta name="google-site-verification" content="r2n8xqMBLu0F4SN8om9s2pMB6gzBUaX1Sa_D7vTRwF0" />
+
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-RKW4WPS5TY"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-RKW4WPS5TY');
+  </script>
+
+  <!-- Schema markup -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Fuse Sizing Calculator",
+        "url": "https://electronics-calc.com/fuse-sizing-calculator.html",
+        "description": "Calculate the correct fuse or circuit breaker rating for resistive, motor, capacitive, transformer and LED driver loads. Returns standard IEC and US fuse sizes.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I size a fuse for my circuit?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Calculate the full-load current of your device (I = P / V for DC, I = P / (V × PF) for AC). Multiply by a safety factor appropriate for the load type (1.25 for resistive, 1.75 for motors, 1.5 for capacitive and LED drivers, 1.25 for transformer primaries). Round the result up to the next standard fuse size. Then verify the chosen fuse does not exceed the ampacity of the wire it protects."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the 125% rule for continuous loads?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "NEC 210.19 and 210.20 require that circuits supplying continuous loads (operating for 3 hours or more) be sized at 125% of the load current. This 25% safety margin prevents nuisance tripping from thermal buildup in the overcurrent device and conductors, and keeps the breaker operating within its listed rating."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do motors need larger fuses?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Motors draw a large inrush current (locked-rotor current) during startup — typically 5–7 times the full-load amps for 1–3 seconds. A fuse sized at 125% would blow on every start. NEC 430.52 permits time-delay fuses at up to 175% of motor FLA, and non-time-delay fuses at up to 300%, to let the motor start while still protecting against sustained overload."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What's the difference between slow-blow and fast-blow fuses?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Fast-blow (fast-acting) fuses clear in milliseconds at moderate overloads — good for sensitive electronics and semiconductors. Slow-blow (time-delay) fuses tolerate brief surges of 2–10× their rating for seconds, which is essential for motors, transformers and power supplies with large input capacitors. Choosing the wrong type causes either nuisance blowing or inadequate fault protection."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What size fuse for a 1500W heater at 230V?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A 1500 W resistive heater on 230 V draws I = 1500 / 230 ≈ 6.52 A. Applying the 125% continuous-load factor: 6.52 × 1.25 ≈ 8.15 A. The next IEC standard fuse is 10 A, so use a 10 A fuse. In the US series the next standard size is also 10 A."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use a bigger fuse to avoid nuisance tripping?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The fuse protects the wire, not the load. Installing a larger fuse than the conductor is rated for allows the wire to overheat before the fuse opens — a fire hazard. If nuisance tripping is a problem, use a time-delay fuse of the same rating, fix the actual cause (undersized wire, degraded contacts, failing load), or upgrade both wire and fuse together."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What's the difference between fuse and circuit breaker sizing?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The sizing rules (125% continuous, 175% motor, etc.) are essentially the same because both devices must protect the same wire. The main differences are the standard-size series (breakers come in 15, 20, 30, 40, 50 A etc. in North America) and the trip characteristic — breakers have magnetic (instantaneous) and thermal (overload) elements with defined time-current curves (B, C, D, K)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I size a fuse for an LED driver or power supply?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Switch-mode supplies and LED drivers have a large bulk input capacitor that produces a high inrush current at power-on. Use a time-delay (slow-blow) fuse rated at about 1.5× the steady-state input current. For example, a 60 W LED driver at 230 V draws about 0.3 A at PF 0.9, so a T 0.5 A time-delay fuse is typical. Check the driver's datasheet — manufacturers usually specify the recommended fuse."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      line-height: 1.6;
+    }
+
+    a { color: #2563eb; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    nav {
+      background: #1e293b;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 52px;
+    }
+    nav a { color: #94a3b8; font-size: 14px; }
+    nav a:hover { color: #fff; text-decoration: none; }
+    nav span { color: #475569; font-size: 14px; }
+    nav .brand { color: #fff; font-weight: 600; font-size: 15px; margin-right: auto; }
+
+    .page { max-width: 780px; margin: 0 auto; padding: 40px 20px 80px; }
+
+    h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; color: #0f172a; margin-bottom: 12px; }
+    .subtitle { font-size: 1.05rem; color: #475569; margin-bottom: 40px; }
+
+    .calc-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 40px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    }
+    .calc-card h2 { font-size: 1.15rem; font-weight: 600; margin-bottom: 24px; color: #0f172a; }
+
+    .mode-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .mode-btn {
+      padding: 8px 18px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 14px; font-weight: 500;
+      color: #475569; cursor: pointer;
+      transition: all .15s;
+    }
+    .mode-btn:hover { border-color: #2563eb; color: #2563eb; }
+    .mode-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+
+    .tabs-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; margin-bottom: 8px; }
+
+    .input-grid { display: grid; gap: 18px; margin-top: 8px; }
+    @media(min-width:540px){ .input-grid { grid-template-columns: 1fr 1fr; } }
+
+    .field label { display: block; font-size: 13px; font-weight: 600; color: #64748b; margin-bottom: 6px; }
+    .field .hint { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+    .input-wrap { position: relative; }
+    .input-wrap input, .input-wrap select {
+      width: 100%;
+      padding: 10px 52px 10px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 15px; color: #0f172a;
+      background: #fff;
+      transition: border-color .15s; outline: none;
+      appearance: none;
+    }
+    .input-wrap select { padding-right: 32px; background-image: linear-gradient(45deg, transparent 50%, #94a3b8 50%), linear-gradient(135deg, #94a3b8 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat; }
+    .input-wrap input:focus, .input-wrap select:focus { border-color: #2563eb; }
+    .input-wrap input:disabled { background: #f8fafc; color: #94a3b8; }
+    .unit {
+      position: absolute; right: 12px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px; font-weight: 600; color: #94a3b8;
+      pointer-events: none;
+    }
+    .field.hidden { display: none; }
+    .field.full { grid-column: 1 / -1; }
+
+    .result-box {
+      margin-top: 24px;
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 20px 24px;
+      display: none;
+    }
+    .result-box.show { display: block; }
+    .result-main { font-size: 2rem; font-weight: 700; color: #1d4ed8; }
+    .result-sub { font-size: 0.95rem; color: #475569; margin-top: 6px; }
+    .result-sizes { display: grid; gap: 12px; margin-top: 16px; }
+    @media(min-width:540px){ .result-sizes { grid-template-columns: 1fr 1fr; } }
+    .size-box { background: #fff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 12px 16px; }
+    .size-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #64748b; }
+    .size-value { font-size: 1.4rem; font-weight: 700; color: #0f172a; margin-top: 2px; }
+    .warn-box { margin-top: 14px; background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; border-radius: 8px; padding: 10px 14px; font-size: 13px; }
+    .error-msg { color: #ef4444; font-size: 13px; margin-top: 8px; }
+
+    section { margin-bottom: 48px; }
+    section h2 { font-size: 1.35rem; font-weight: 700; color: #0f172a; margin-bottom: 16px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+    section p { color: #475569; margin-bottom: 12px; }
+    section ul { color: #475569; margin-left: 20px; margin-bottom: 12px; line-height: 1.9; }
+
+    .formula-box {
+      background: #0f172a; color: #e2e8f0;
+      border-radius: 12px; padding: 20px 24px;
+      font-family: 'Courier New', monospace;
+      font-size: 1.05rem; text-align: center;
+      margin: 16px 0; letter-spacing: .02em;
+    }
+    .formula-box .hl { color: #60a5fa; font-weight: 700; }
+    .formula-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+
+    .size-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; margin-top: 10px; }
+    .size-table th { background: #f1f5f9; padding: 10px 14px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #475569; text-align: left; }
+    .size-table td { padding: 10px 14px; font-size: 14px; color: #0f172a; border-top: 1px solid #f1f5f9; font-family: 'Courier New', monospace; }
+
+    .faq-item { border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+    .faq-q { padding: 15px 20px; font-weight: 600; font-size: 0.95rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; color: #0f172a; background: #fff; }
+    .faq-q:hover { background: #f8fafc; }
+    .faq-q .arrow { color: #94a3b8; transition: transform .2s; font-size: 18px; }
+    .faq-q.open .arrow { transform: rotate(180deg); }
+    .faq-a { display: none; padding: 0 20px 15px; color: #475569; font-size: 0.9rem; line-height: 1.6; }
+    .faq-a.show { display: block; }
+
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 14px; }
+    .related-card { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; text-decoration: none; color: #0f172a; transition: all .15s; }
+    .related-card:hover { border-color: #2563eb; box-shadow: 0 2px 8px rgba(37,99,235,.12); text-decoration: none; }
+    .related-icon { font-size: 22px; }
+    .related-name { font-size: 14px; font-weight: 600; }
+    .related-desc { font-size: 12px; color: #94a3b8; }
+
+    footer { text-align: center; padding: 32px 20px; color: #94a3b8; font-size: 13px; border-top: 1px solid #e2e8f0; }
+  </style>
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Fuse Sizing Calculator — Circuit Protection"/>
+  <meta property="og:description" content="Free fuse sizing calculator for resistive, motor, capacitive and transformer loads. NEC-compliant with standard IEC and US fuse sizes. Instant rating recommendation."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content="https://electronics-calc.com/fuse-sizing-calculator.html"/>
+  <meta property="og:image" content="https://electronics-calc.com/og-image.png"/>
+  <meta property="og:site_name" content="Electronics-Calc"/>
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="Fuse Sizing Calculator — Circuit Protection"/>
+  <meta name="twitter:description" content="Free fuse sizing calculator for resistive, motor, capacitive and transformer loads. NEC-compliant with standard IEC and US fuse sizes. Instant rating recommendation."/>
+  <meta name="twitter:image" content="https://electronics-calc.com/og-image.png"/>
+</head>
+<body>
+
+<nav>
+  <a class="brand" href="/" style="color:#fff;text-decoration:none">⚡ Electronics-Calc</a>
+  <a href="/">Home</a>
+  <span>›</span>
+  <span style="color:#cbd5e1">Fuse Sizing Calculator</span>
+</nav>
+
+<div class="page">
+
+  <h1>Fuse Sizing Calculator — Circuit Breaker &amp; Fuse Rating</h1>
+  <p class="subtitle">Size a fuse or circuit breaker for any load — resistive, motor, capacitive, transformer or LED driver. Uses NEC and IEC rules and rounds up to the next standard fuse size.</p>
+
+  <!-- ── Calculator ── -->
+  <div class="calc-card">
+    <h2>Size a Fuse</h2>
+
+    <div class="tabs-label">Load type</div>
+    <div class="mode-tabs">
+      <button class="mode-btn active" data-load="resistive" onclick="setLoad('resistive',this)">Resistive</button>
+      <button class="mode-btn" data-load="motor" onclick="setLoad('motor',this)">Motor</button>
+      <button class="mode-btn" data-load="capacitive" onclick="setLoad('capacitive',this)">Capacitive</button>
+      <button class="mode-btn" data-load="transformer" onclick="setLoad('transformer',this)">Transformer</button>
+      <button class="mode-btn" data-load="led" onclick="setLoad('led',this)">LED Driver</button>
+    </div>
+
+    <div class="tabs-label">Current type</div>
+    <div class="mode-tabs">
+      <button class="mode-btn active" data-ct="dc" onclick="setCType('dc',this)">DC</button>
+      <button class="mode-btn" data-ct="ac1" onclick="setCType('ac1',this)">AC Single-Phase</button>
+    </div>
+
+    <div class="tabs-label">Input</div>
+    <div class="mode-tabs">
+      <button class="mode-btn active" data-in="watts" onclick="setInput('watts',this)">By Watts</button>
+      <button class="mode-btn" data-in="amps" onclick="setInput('amps',this)">By Amps</button>
+    </div>
+
+    <div class="input-grid">
+      <div class="field" id="fieldWatts">
+        <label for="watts">Power</label>
+        <div class="input-wrap">
+          <input type="number" id="watts" placeholder="e.g. 1500" min="0" step="0.1" oninput="calculate()" />
+          <span class="unit">W</span>
+        </div>
+      </div>
+
+      <div class="field hidden" id="fieldAmps">
+        <label for="amps">Load current</label>
+        <div class="input-wrap">
+          <input type="number" id="amps" placeholder="e.g. 6.5" min="0" step="0.01" oninput="calculate()" />
+          <span class="unit">A</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="volts">Voltage</label>
+        <div class="input-wrap">
+          <input type="number" id="volts" placeholder="e.g. 230" min="0" step="0.1" value="230" oninput="calculate()" />
+          <span class="unit">V</span>
+        </div>
+        <div class="hint" id="voltsHint">DC supply voltage</div>
+      </div>
+
+      <div class="field hidden" id="fieldPF">
+        <label for="pf">Power Factor (cos φ)</label>
+        <div class="input-wrap">
+          <input type="number" id="pf" placeholder="0.8" min="0.01" max="1" step="0.01" value="0.8" oninput="calculate()" />
+          <span class="unit">—</span>
+        </div>
+        <div class="hint">Resistive = 1.0 · Motor ≈ 0.85</div>
+      </div>
+
+      <div class="field full">
+        <label for="fuseType">Fuse type preference</label>
+        <div class="input-wrap">
+          <select id="fuseType" onchange="calculate()">
+            <option value="slow">Standard / Slow-blow (time-delay)</option>
+            <option value="fast">Fast-blow (fast-acting)</option>
+            <option value="timedelay">Time-delay (motor / NEC 430.52)</option>
+          </select>
+        </div>
+        <div class="hint" id="fuseHint">Suits most general-purpose circuits</div>
+      </div>
+
+      <div class="field full">
+        <label for="wireAmp">Wire ampacity (optional — for sanity check)</label>
+        <div class="input-wrap">
+          <input type="number" id="wireAmp" placeholder="e.g. 20" min="0" step="0.1" oninput="calculate()" />
+          <span class="unit">A</span>
+        </div>
+        <div class="hint">Enter the ampacity of the conductor to warn if the fuse exceeds it</div>
+      </div>
+    </div>
+
+    <div class="result-box" id="resultBox">
+      <div class="result-main" id="resultMain"></div>
+      <div class="result-sub" id="resultSub"></div>
+      <div class="result-sizes">
+        <div class="size-box">
+          <div class="size-label">IEC standard fuse</div>
+          <div class="size-value" id="iecSize">—</div>
+        </div>
+        <div class="size-box">
+          <div class="size-label">US / NEC fuse</div>
+          <div class="size-value" id="usSize">—</div>
+        </div>
+      </div>
+      <div class="warn-box" id="warnBox" style="display:none"></div>
+      <div class="error-msg" id="errorMsg"></div>
+    </div>
+  </div>
+
+  <!-- ── How it works ── -->
+  <section>
+    <h2>How It Works — Load Multipliers</h2>
+    <p>The fuse must carry the load's normal running current without opening, yet open quickly on a sustained overload. Different load types inrush and settle differently, so each gets its own multiplier applied to the <strong>steady-state</strong> load current:</p>
+
+    <div class="formula-label">Resistive (heaters, incandescent lamps)</div>
+    <div class="formula-box"><span class="hl">I<sub>fuse</sub></span> = 1.25 × I<sub>load</sub></div>
+    <p>NEC 210.19 / 210.20: continuous loads (≥ 3 hours) at 125% to keep the overcurrent device within its thermal rating.</p>
+
+    <div class="formula-label">Motor (continuous duty)</div>
+    <div class="formula-box"><span class="hl">I<sub>fuse</sub></span> = 1.75 × FLA</div>
+    <p>NEC 430.52: time-delay (dual-element) fuses sized at 175% of the motor full-load amps nameplate to ride through locked-rotor inrush (5–7× FLA for 1–3 s) without opening.</p>
+
+    <div class="formula-label">Capacitive (SMPS with bulk input capacitor)</div>
+    <div class="formula-box"><span class="hl">I<sub>fuse</sub></span> = 1.50 × I<sub>nom</sub></div>
+    <p>Power supplies charge their bulk capacitor at power-on, drawing a short, sharp inrush. A slow-blow fuse at 150% survives the inrush.</p>
+
+    <div class="formula-label">Transformer primary</div>
+    <div class="formula-box"><span class="hl">I<sub>fuse</sub></span> = 1.25 × I<sub>primary FLA</sub></div>
+    <p>Follows NEC 450.3 for primary-only protection on transformers rated 1000 V and under (125% of primary current, next larger standard size allowed).</p>
+
+    <div class="formula-label">LED driver</div>
+    <div class="formula-box"><span class="hl">I<sub>fuse</sub></span> = 1.50 × I<sub>rated</sub></div>
+    <p>LED drivers behave like small SMPS: large input capacitors and brief turn-on surge. Use a slow-blow at 150% of rated input current, or follow the driver's datasheet.</p>
+
+    <p style="margin-top:20px"><strong>Current from power.</strong> If you have watts instead of amps, convert first: <em>I = P / V</em> for DC, <em>I = P / (V × PF)</em> for AC single-phase. The multiplier is then applied to that current. Finally, round the result <strong>up</strong> to the next standard fuse size — never down.</p>
+  </section>
+
+  <!-- ── Standard sizes ── -->
+  <section>
+    <h2>Standard Fuse Sizes</h2>
+    <p>Fuses are manufactured in standardised rating series. Pick the next value <em>above</em> your calculated minimum. The IEC series (IEC 60269) is used in Europe and most of the world; the US / NEC series (NEC 240.6) is used in North America.</p>
+
+    <table class="size-table">
+      <thead>
+        <tr><th>IEC 60269 (A)</th><th>US / NEC 240.6 (A)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0.5, 1, 1.6, 2, 2.5, 3.15, 4</td><td>0.5, 1, 1.5, 2, 2.5, 3, 4</td></tr>
+        <tr><td>5, 6.3, 8, 10, 12.5, 16</td><td>5, 6, 10, 15</td></tr>
+        <tr><td>20, 25, 32, 40, 50, 63</td><td>20, 25, 30, 35, 40, 45, 50, 60</td></tr>
+        <tr><td>80, 100, 125, 160, 200</td><td>70, 80, 90, 100, 110, 125, 150, 175, 200</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ── FAQ ── -->
+  <section>
+    <h2>Frequently Asked Questions</h2>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">How do I size a fuse for my circuit?<span class="arrow">▾</span></div>
+      <div class="faq-a">Calculate the full-load current (I = P / V for DC, I = P / (V × PF) for AC), multiply by the safety factor for the load type (1.25 resistive, 1.75 motor, 1.5 capacitive / LED, 1.25 transformer primary), then round <strong>up</strong> to the next standard size. Finally verify the chosen fuse does not exceed the wire's ampacity — the fuse exists to protect the wire.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What is the 125% rule for continuous loads?<span class="arrow">▾</span></div>
+      <div class="faq-a">NEC 210.19 and 210.20 require conductors and overcurrent devices feeding continuous loads (loads running ≥ 3 hours) to be sized at 125% of the load current. The 25% headroom prevents thermal buildup from forcing the breaker to trip within its own rating, and keeps conductor insulation within its listed temperature class.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Why do motors need larger fuses?<span class="arrow">▾</span></div>
+      <div class="faq-a">A motor's locked-rotor inrush is typically 5–7× its full-load amps for 1–3 seconds at startup. A fuse sized at 125% would blow on nearly every start. NEC 430.52 lets time-delay (dual-element) fuses go up to 175% of motor FLA, or non-time-delay up to 300%, so the motor can start while the fuse still protects against a sustained overload.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What's the difference between slow-blow and fast-blow fuses?<span class="arrow">▾</span></div>
+      <div class="faq-a"><strong>Fast-blow</strong> fuses (type F, aR) clear in milliseconds at even moderate overloads — right for semiconductors and sensitive electronics. <strong>Slow-blow</strong> fuses (type T, gG, dual-element) tolerate 2–10× rated current for several seconds, needed for motors, transformers and SMPS inrush. The wrong type either nuisance-blows or lets a real fault persist too long.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What size fuse for a 1500W heater at 230V?<span class="arrow">▾</span></div>
+      <div class="faq-a">A 1500 W resistive heater on 230 V draws 1500 / 230 ≈ 6.52 A. Multiplying by the 125% continuous-load factor: 6.52 × 1.25 ≈ <strong>8.15 A</strong>. The next IEC standard size is <strong>10 A</strong>, and the next US size is also <strong>10 A</strong>. Use a 10 A slow-blow fuse on at least 1.5 mm² / 14 AWG wire.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Can I use a bigger fuse to avoid nuisance tripping?<span class="arrow">▾</span></div>
+      <div class="faq-a">No. The fuse protects the wire, not the load. Fitting a larger fuse than the conductor's ampacity lets the wire overheat before the fuse opens — a real fire risk. If nuisance tripping is the symptom, switch to a time-delay fuse of the same rating, fix the root cause (undersized wire, oxidised contacts, degraded load), or upsize wire <em>and</em> fuse together.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What's the difference between fuse and circuit breaker sizing?<span class="arrow">▾</span></div>
+      <div class="faq-a">The sizing multipliers (125% continuous, 175% motor, etc.) are essentially the same because both devices must protect the same conductor. The differences are the standard-rating series (breakers in North America come in 15, 20, 30, 40, 50 A …) and the trip curve — breakers combine a magnetic (instantaneous) element with a thermal (overload) element, grouped into B/C/D/K curves selected for the inrush of the connected load.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">How do I size a fuse for an LED driver or power supply?<span class="arrow">▾</span></div>
+      <div class="faq-a">SMPS and LED drivers have a bulk input capacitor that produces a short, high inrush current at turn-on. Use a <strong>time-delay (T)</strong> fuse rated about 1.5× the steady-state input current. For a 60 W LED driver on 230 V (I ≈ 0.3 A at PF 0.9), a T 0.5 A fuse is typical. Always check the driver datasheet — manufacturers usually specify the required fuse rating and characteristic.</div>
+    </div>
+  </section>
+
+  <!-- ── Related ── -->
+  <section>
+    <h2>Related Calculators</h2>
+    <div class="related-grid">
+      <a class="related-card" href="watts-amps-calculator.html">
+        <span class="related-icon">⚡</span>
+        <div><div class="related-name">Watts to Amps</div><div class="related-desc">P ↔ I converter</div></div>
+      </a>
+      <a class="related-card" href="wire-gauge-calculator.html">
+        <span class="related-icon">🔌</span>
+        <div><div class="related-name">Wire Gauge</div><div class="related-desc">AWG / mm² ampacity</div></div>
+      </a>
+      <a class="related-card" href="power-calculator.html">
+        <span class="related-icon">🔋</span>
+        <div><div class="related-name">Power Calculator</div><div class="related-desc">DC power</div></div>
+      </a>
+      <a class="related-card" href="ac-power-calculator.html">
+        <span class="related-icon">〰️</span>
+        <div><div class="related-name">AC Power</div><div class="related-desc">Real, reactive, apparent</div></div>
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <p>© 2026 Electronics-Calc · Free electronics calculators · <a href="/">Home</a> · <a href="/impressum.html">Impressum</a></p>
+</footer>
+
+<script>
+  const IEC_SIZES = [0.5, 1, 1.6, 2, 2.5, 3.15, 4, 5, 6.3, 8, 10, 12.5, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200];
+  const US_SIZES  = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 110, 125, 150, 175, 200];
+
+  const MULTIPLIERS = {
+    resistive:   { f: 1.25, label: 'Resistive (125% continuous)' },
+    motor:       { f: 1.75, label: 'Motor (175% FLA, NEC 430.52)' },
+    capacitive:  { f: 1.50, label: 'Capacitive (150% nominal)' },
+    transformer: { f: 1.25, label: 'Transformer primary (125% FLA)' },
+    led:         { f: 1.50, label: 'LED driver (150% rated)' }
+  };
+
+  let loadType  = 'resistive';
+  let ctype     = 'dc';
+  let inputMode = 'watts';
+
+  function setLoad(v, btn) {
+    loadType = v;
+    document.querySelectorAll('.mode-btn[data-load]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    // suggest fuse type
+    const ft = document.getElementById('fuseType');
+    if (v === 'motor') ft.value = 'timedelay';
+    else if (v === 'capacitive' || v === 'led' || v === 'transformer') ft.value = 'slow';
+    else ft.value = 'slow';
+    updateFuseHint();
+    calculate();
+  }
+
+  function setCType(v, btn) {
+    ctype = v;
+    document.querySelectorAll('.mode-btn[data-ct]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const pfField = document.getElementById('fieldPF');
+    const voltsHint = document.getElementById('voltsHint');
+    if (v === 'dc') {
+      pfField.classList.add('hidden');
+      voltsHint.textContent = 'DC supply voltage';
+    } else {
+      pfField.classList.remove('hidden');
+      voltsHint.textContent = 'RMS voltage (e.g. 120 V, 230 V)';
+    }
+    calculate();
+  }
+
+  function setInput(v, btn) {
+    inputMode = v;
+    document.querySelectorAll('.mode-btn[data-in]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('fieldWatts').classList.toggle('hidden', v !== 'watts');
+    document.getElementById('fieldAmps').classList.toggle('hidden', v !== 'amps');
+    calculate();
+  }
+
+  function updateFuseHint() {
+    const ft = document.getElementById('fuseType').value;
+    const hint = document.getElementById('fuseHint');
+    if (ft === 'fast') hint.textContent = 'For semiconductors and resistive loads with no inrush';
+    else if (ft === 'timedelay') hint.textContent = 'For motors — tolerates locked-rotor inrush';
+    else hint.textContent = 'Suits most general-purpose circuits (SMPS, transformers, heaters)';
+  }
+
+  function roundUpStandard(value, series) {
+    for (const s of series) if (s >= value) return s;
+    return null;
+  }
+
+  function fmt(x) {
+    if (!isFinite(x)) return '—';
+    if (x >= 10) return x.toFixed(1);
+    return x.toFixed(2);
+  }
+
+  function calculate() {
+    const box    = document.getElementById('resultBox');
+    const mainEl = document.getElementById('resultMain');
+    const subEl  = document.getElementById('resultSub');
+    const iecEl  = document.getElementById('iecSize');
+    const usEl   = document.getElementById('usSize');
+    const warnEl = document.getElementById('warnBox');
+    const errEl  = document.getElementById('errorMsg');
+
+    errEl.textContent = ''; warnEl.style.display = 'none'; warnEl.textContent = '';
+
+    const V = parseFloat(document.getElementById('volts').value);
+    const W = parseFloat(document.getElementById('watts').value);
+    const A = parseFloat(document.getElementById('amps').value);
+    const PF = ctype === 'dc' ? 1 : parseFloat(document.getElementById('pf').value);
+    const wireA = parseFloat(document.getElementById('wireAmp').value);
+
+    let Iload;
+    if (inputMode === 'amps') {
+      if (isNaN(A) || A <= 0) { box.classList.remove('show'); return; }
+      Iload = A;
+    } else {
+      if (isNaN(V) || V <= 0 || isNaN(W) || W <= 0) { box.classList.remove('show'); return; }
+      if (ctype !== 'dc' && (isNaN(PF) || PF <= 0 || PF > 1)) {
+        box.classList.add('show');
+        errEl.textContent = 'Power factor must be between 0 and 1.';
+        return;
+      }
+      Iload = ctype === 'dc' ? (W / V) : (W / (V * PF));
+    }
+
+    const mult = MULTIPLIERS[loadType];
+    const Imin = Iload * mult.f;
+
+    const iec = roundUpStandard(Imin, IEC_SIZES);
+    const us  = roundUpStandard(Imin, US_SIZES);
+
+    mainEl.textContent = `Min. fuse rating: ${fmt(Imin)} A`;
+    let sub = `Load current ${fmt(Iload)} A × ${mult.f} (${mult.label})`;
+    if (inputMode === 'watts' && ctype !== 'dc') sub += ` · from ${W} W ÷ (${V} V × ${PF})`;
+    else if (inputMode === 'watts') sub += ` · from ${W} W ÷ ${V} V`;
+    subEl.textContent = sub;
+
+    iecEl.textContent = iec ? `${iec} A` : '> 200 A';
+    usEl.textContent  = us  ? `${us} A`  : '> 200 A';
+
+    const chosen = iec || us || Imin;
+    const warnings = [];
+    if (!isNaN(wireA) && wireA > 0 && chosen > wireA) {
+      warnings.push(`⚠ The recommended fuse (${chosen} A) exceeds the wire ampacity (${wireA} A). The fuse must protect the wire — use a larger conductor or a smaller fuse.`);
+    } else if (isNaN(wireA) || wireA <= 0) {
+      warnings.push('Remember: the fuse protects the wire. Verify the chosen fuse rating does not exceed the conductor ampacity (see Wire Gauge Calculator).');
+    }
+    if (loadType === 'motor' && document.getElementById('fuseType').value !== 'timedelay') {
+      warnings.push('Tip: motors should use a time-delay (dual-element) fuse to ride through starting inrush.');
+    }
+    if (warnings.length) {
+      warnEl.style.display = 'block';
+      warnEl.innerHTML = warnings.join('<br>');
+    }
+
+    box.classList.add('show');
+  }
+
+  function toggleFaq(el) {
+    el.classList.toggle('open');
+    el.nextElementSibling.classList.toggle('show');
+  }
+
+  // Prefill a useful default
+  document.getElementById('watts').value = 1500;
+  updateFuseHint();
+  calculate();
+</script>
+</body>
+</html>

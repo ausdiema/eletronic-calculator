@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voltage Drop Calculator — Wire Size &amp; % Loss</title>
+  <meta name="description" content="Free voltage drop calculator for copper and aluminum wire. DC, AC single-phase and 3-phase support with NEC limits. Instant wire sizing recommendation." />
+  <link rel="canonical" href="https://electronics-calc.com/voltage-drop-calculator.html" />
+  <meta name="google-site-verification" content="r2n8xqMBLu0F4SN8om9s2pMB6gzBUaX1Sa_D7vTRwF0" />
+
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-RKW4WPS5TY"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-RKW4WPS5TY');
+  </script>
+
+  <!-- Schema markup -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Voltage Drop Calculator",
+        "url": "https://electronics-calc.com/voltage-drop-calculator.html",
+        "description": "Calculate voltage drop and percentage loss for copper or aluminum wire in DC, AC single-phase and three-phase circuits, with wire size recommendation.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is voltage drop and why does it matter?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Voltage drop is the reduction in voltage along a conductor caused by its resistance. Too much drop means motors overheat, LEDs dim, electronics misbehave and energy is wasted as heat in the cable. The NEC recommends a maximum of 3% drop on branch circuits and 5% total from the service to the load."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the formula for voltage drop?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For DC and single-phase AC: Vdrop = 2 × L × I × R, where L is one-way length in meters, I is current in amps and R is resistance per meter. The factor of 2 accounts for the round-trip through both conductors. For three-phase balanced loads: Vdrop = √3 × L × I × R."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the acceptable voltage drop percentage?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The NEC (informational note) recommends no more than 3% drop on a branch circuit and no more than 5% combined for the feeder plus branch circuit. European VDE guidelines are similar: 3% for lighting, 5% for general circuits. Exceeding these limits risks poor performance and wasted energy."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I calculate wire size from voltage drop?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Pick the maximum acceptable Vdrop (usually 3% of supply voltage), rearrange the formula to solve for R, then for cross-section A = ρ × 2L / Vdrop_max × I (single-phase). Finally round up to the next standard wire size. This calculator does this automatically and suggests a safe minimum when your choice exceeds 5%."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why is voltage drop worse on long cable runs?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Voltage drop is directly proportional to length: double the run, double the drop at the same current and gauge. Long runs also carry the same current, so the IR loss accumulates linearly. For long distances the solution is a larger conductor, higher supply voltage, or both."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is copper or aluminum wire better for long runs?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Copper has about 60% lower resistivity than aluminum (0.0175 vs 0.028 Ω·mm²/m), so for the same cross-section copper drops less voltage. Aluminum is lighter and cheaper per amp of capacity but needs a larger gauge to match copper's drop — typically two AWG sizes larger. Aluminum is common in service entrance and feeder runs where weight and cost matter."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does three-phase voltage drop differ from single-phase?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A balanced three-phase load uses √3 (≈1.732) instead of 2 as the multiplier, so for the same current, length and conductor the line-to-line drop is about 13% lower than single-phase. That is because the neutral carries no current in a balanced load, so the return current path is effectively shared among the three lines."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What AWG wire do I need for 50 feet at 20A, 120V?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "50 feet ≈ 15.24 m one-way. For a 3% limit on 120 V: Vdrop_max = 3.6 V. Required R = 3.6 / (2 × 15.24 × 20) = 0.0059 Ω/m. Needed copper cross-section = 0.0175 / 0.0059 ≈ 2.97 mm², so a 4 mm² (≈ 12 AWG) copper conductor keeps the drop below 3% with headroom."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      line-height: 1.6;
+    }
+
+    a { color: #2563eb; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    nav {
+      background: #1e293b;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 52px;
+    }
+    nav a { color: #94a3b8; font-size: 14px; }
+    nav a:hover { color: #fff; text-decoration: none; }
+    nav span { color: #475569; font-size: 14px; }
+    nav .brand { color: #fff; font-weight: 600; font-size: 15px; margin-right: auto; }
+
+    .page { max-width: 780px; margin: 0 auto; padding: 40px 20px 80px; }
+
+    h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; color: #0f172a; margin-bottom: 12px; }
+    .subtitle { font-size: 1.05rem; color: #475569; margin-bottom: 40px; }
+
+    .calc-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 40px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    }
+    .calc-card h2 { font-size: 1.15rem; font-weight: 600; margin-bottom: 24px; color: #0f172a; }
+
+    .mode-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .mode-btn {
+      padding: 8px 18px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 14px; font-weight: 500;
+      color: #475569; cursor: pointer;
+      transition: all .15s;
+    }
+    .mode-btn:hover { border-color: #2563eb; color: #2563eb; }
+    .mode-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+
+    .tabs-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; margin-bottom: 8px; }
+
+    .input-grid { display: grid; gap: 18px; margin-top: 8px; }
+    @media(min-width:540px){ .input-grid { grid-template-columns: 1fr 1fr; } }
+
+    .field label { display: block; font-size: 13px; font-weight: 600; color: #64748b; margin-bottom: 6px; }
+    .field .hint { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+    .input-wrap { position: relative; }
+    .input-wrap input, .input-wrap select {
+      width: 100%;
+      padding: 10px 52px 10px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 15px; color: #0f172a;
+      background: #fff;
+      transition: border-color .15s; outline: none;
+      appearance: none;
+    }
+    .input-wrap select { padding-right: 32px; }
+    .input-wrap input:focus, .input-wrap select:focus { border-color: #2563eb; }
+    .unit {
+      position: absolute; right: 12px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px; font-weight: 600; color: #94a3b8;
+      pointer-events: none;
+    }
+
+    .result-box {
+      margin-top: 24px;
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 20px 24px;
+      display: none;
+    }
+    .result-box.show { display: block; }
+    .result-box.ok { background: #ecfdf5; border-color: #a7f3d0; }
+    .result-box.warn { background: #fffbeb; border-color: #fde68a; }
+    .result-box.bad { background: #fef2f2; border-color: #fecaca; }
+    .result-main { font-size: 2rem; font-weight: 700; color: #1d4ed8; }
+    .result-box.ok .result-main { color: #047857; }
+    .result-box.warn .result-main { color: #b45309; }
+    .result-box.bad .result-main { color: #b91c1c; }
+    .result-sub { font-size: 0.95rem; color: #475569; margin-top: 6px; }
+    .result-badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    .result-box.ok .result-badge { background: #10b981; color: #fff; }
+    .result-box.warn .result-badge { background: #f59e0b; color: #fff; }
+    .result-box.bad .result-badge { background: #ef4444; color: #fff; }
+    .recommend { margin-top: 12px; font-size: 0.9rem; color: #0f172a; font-weight: 600; }
+    .error-msg { color: #ef4444; font-size: 13px; margin-top: 8px; }
+
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 14px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .ref-table th, .ref-table td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #f1f5f9; }
+    .ref-table th { background: #f1f5f9; color: #475569; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+    .ref-table tr:last-child td { border-bottom: none; }
+    .ref-table td.ok { color: #047857; font-weight: 600; }
+    .ref-table td.warn { color: #b45309; font-weight: 600; }
+    .ref-table td.bad { color: #b91c1c; font-weight: 600; }
+
+    section { margin-bottom: 48px; }
+    section h2 { font-size: 1.35rem; font-weight: 700; color: #0f172a; margin-bottom: 16px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+    section p { color: #475569; margin-bottom: 12px; }
+
+    .formula-box {
+      background: #0f172a; color: #e2e8f0;
+      border-radius: 12px; padding: 20px 24px;
+      font-family: 'Courier New', monospace;
+      font-size: 1.1rem; text-align: center;
+      margin: 16px 0; letter-spacing: .02em;
+    }
+    .formula-box .hl { color: #60a5fa; font-weight: 700; }
+    .formula-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+
+    .faq-item { border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+    .faq-q { padding: 15px 20px; font-weight: 600; font-size: 0.95rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; color: #0f172a; background: #fff; }
+    .faq-q:hover { background: #f8fafc; }
+    .faq-q .arrow { color: #94a3b8; transition: transform .2s; font-size: 18px; }
+    .faq-q.open .arrow { transform: rotate(180deg); }
+    .faq-a { display: none; padding: 0 20px 15px; color: #475569; font-size: 0.9rem; line-height: 1.6; }
+    .faq-a.show { display: block; }
+
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 14px; }
+    .related-card { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; text-decoration: none; color: #0f172a; transition: all .15s; }
+    .related-card:hover { border-color: #2563eb; box-shadow: 0 2px 8px rgba(37,99,235,.12); text-decoration: none; }
+    .related-icon { font-size: 22px; }
+    .related-name { font-size: 14px; font-weight: 600; }
+    .related-desc { font-size: 12px; color: #94a3b8; }
+
+    footer { text-align: center; padding: 32px 20px; color: #94a3b8; font-size: 13px; border-top: 1px solid #e2e8f0; }
+  </style>
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Voltage Drop Calculator — Wire Size &amp; % Loss"/>
+  <meta property="og:description" content="Free voltage drop calculator for copper and aluminum wire. DC, AC single-phase and 3-phase support with NEC limits. Instant wire sizing recommendation."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content="https://electronics-calc.com/voltage-drop-calculator.html"/>
+  <meta property="og:image" content="https://electronics-calc.com/og-image.png"/>
+  <meta property="og:site_name" content="Electronics-Calc"/>
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="Voltage Drop Calculator — Wire Size &amp; % Loss"/>
+  <meta name="twitter:description" content="Free voltage drop calculator for copper and aluminum wire. DC, AC single-phase and 3-phase support with NEC limits. Instant wire sizing recommendation."/>
+  <meta name="twitter:image" content="https://electronics-calc.com/og-image.png"/>
+</head>
+<body>
+
+<nav>
+  <a class="brand" href="/" style="color:#fff;text-decoration:none">⚡ Electronics-Calc</a>
+  <a href="/">Home</a>
+  <span>›</span>
+  <span style="color:#cbd5e1">Voltage Drop Calculator</span>
+</nav>
+
+<div class="page">
+
+  <h1>Voltage Drop Calculator — Wire Sizing (DC, AC Single &amp; 3-Phase)</h1>
+  <p class="subtitle">Calculate voltage drop and percentage loss for copper or aluminum wire. Instant live results with NEC color-coded limits and a minimum conductor size recommendation.</p>
+
+  <!-- ── Calculator ── -->
+  <div class="calc-card">
+    <h2>Calculate</h2>
+
+    <div class="tabs-label">Current type</div>
+    <div class="mode-tabs">
+      <button class="mode-btn active" data-type="dc" onclick="setType('dc',this)">DC</button>
+      <button class="mode-btn" data-type="ac1" onclick="setType('ac1',this)">AC Single-Phase</button>
+      <button class="mode-btn" data-type="ac3" onclick="setType('ac3',this)">AC Three-Phase</button>
+    </div>
+
+    <div class="tabs-label">Wire material</div>
+    <div class="mode-tabs">
+      <button class="mode-btn active" data-mat="cu" onclick="setMaterial('cu',this)">Copper</button>
+      <button class="mode-btn" data-mat="al" onclick="setMaterial('al',this)">Aluminum</button>
+    </div>
+
+    <div class="input-grid">
+      <div class="field">
+        <label for="area">Wire cross-section</label>
+        <div class="input-wrap">
+          <select id="area" onchange="calculate()">
+            <option value="0.75">0.75 mm² (≈ 18 AWG)</option>
+            <option value="1.0">1.0 mm² (≈ 17 AWG)</option>
+            <option value="1.5">1.5 mm² (≈ 15 AWG)</option>
+            <option value="2.5" selected>2.5 mm² (≈ 13 AWG)</option>
+            <option value="4">4 mm² (≈ 11 AWG)</option>
+            <option value="6">6 mm² (≈ 9 AWG)</option>
+            <option value="10">10 mm² (≈ 7 AWG)</option>
+            <option value="16">16 mm² (≈ 5 AWG)</option>
+            <option value="25">25 mm² (≈ 3 AWG)</option>
+            <option value="35">35 mm² (≈ 2 AWG)</option>
+            <option value="50">50 mm² (≈ 1/0 AWG)</option>
+            <option value="70">70 mm² (≈ 2/0 AWG)</option>
+            <option value="95">95 mm² (≈ 3/0 AWG)</option>
+            <option value="120">120 mm² (≈ 4/0 AWG)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="length">Wire length (one-way)</label>
+        <div class="input-wrap">
+          <input type="number" id="length" placeholder="e.g. 20" min="0" step="0.1" oninput="calculate()" />
+          <span class="unit">m</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="current">Current</label>
+        <div class="input-wrap">
+          <input type="number" id="current" placeholder="e.g. 16" min="0" step="0.1" oninput="calculate()" />
+          <span class="unit">A</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="supply">Supply voltage</label>
+        <div class="input-wrap">
+          <input type="number" id="supply" placeholder="e.g. 230" min="0" step="0.1" oninput="calculate()" />
+          <span class="unit">V</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-box" id="resultBox">
+      <div class="result-main" id="resultMain"></div>
+      <div class="result-sub" id="resultSub"></div>
+      <div class="result-badge" id="resultBadge"></div>
+      <div class="recommend" id="recommend"></div>
+      <div class="error-msg" id="errorMsg"></div>
+    </div>
+  </div>
+
+  <!-- ── Formula ── -->
+  <section>
+    <h2>How It Works — The Formulas</h2>
+    <p>Voltage drop is the voltage lost as heat in the resistance of the conductor. The drop depends on the length of the wire, the current it carries, and the wire's resistance per meter (which in turn depends on material and cross-section).</p>
+
+    <div class="formula-label">DC &amp; AC single-phase</div>
+    <div class="formula-box">
+      <span class="hl">V<sub>drop</sub></span> = 2 × L × I × R<sub>per_m</sub>
+    </div>
+
+    <div class="formula-label">AC three-phase (line-to-line)</div>
+    <div class="formula-box">
+      <span class="hl">V<sub>drop</sub></span> = √3 × L × I × R<sub>per_m</sub>
+    </div>
+
+    <div class="formula-label">Resistance per meter</div>
+    <div class="formula-box">
+      <span class="hl">R<sub>per_m</sub></span> = ρ / A
+    </div>
+
+    <p>Where <strong>L</strong> is the one-way length in meters, <strong>I</strong> is the current in amps, <strong>A</strong> is the conductor cross-section in mm², and <strong>ρ</strong> (rho) is the resistivity of the material at 20 °C:</p>
+
+    <ul style="color:#475569;margin-left:20px;margin-bottom:12px;line-height:2">
+      <li><strong>Copper</strong>: ρ = 0.0175 Ω·mm²/m</li>
+      <li><strong>Aluminum</strong>: ρ = 0.028 Ω·mm²/m</li>
+    </ul>
+
+    <p>The factor of 2 in the single-phase formula is the round trip through the hot and neutral conductors. In three-phase balanced loads the return currents cancel in the neutral, so √3 (≈1.732) replaces 2.</p>
+  </section>
+
+  <!-- ── Reference table ── -->
+  <section>
+    <h2>NEC &amp; VDE Voltage Drop Limits</h2>
+    <p>Both the U.S. National Electrical Code (NEC) and European VDE guidelines treat voltage drop as a performance recommendation, not a hard code requirement — but exceeding these limits risks poor equipment performance, premature failure, and wasted energy.</p>
+    <table class="ref-table">
+      <thead>
+        <tr><th>Drop (% of nominal)</th><th>Rating</th><th>Typical use</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="ok">&lt; 3 %</td><td class="ok">Good</td><td>NEC max for branch circuits · VDE lighting circuits</td></tr>
+        <tr><td class="warn">3 % – 5 %</td><td class="warn">Acceptable</td><td>NEC combined feeder + branch max · VDE general circuits</td></tr>
+        <tr><td class="bad">&gt; 5 %</td><td class="bad">Too high</td><td>Oversize conductor, shorten run, or raise supply voltage</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ── FAQ ── -->
+  <section>
+    <h2>Frequently Asked Questions</h2>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What is voltage drop and why does it matter?<span class="arrow">▾</span></div>
+      <div class="faq-a">Voltage drop is the reduction in voltage along a conductor caused by its resistance. Too much drop means motors overheat, LEDs dim, electronics misbehave and energy is wasted as heat in the cable. The NEC recommends a maximum of <strong>3%</strong> drop on branch circuits and <strong>5%</strong> combined from service to load.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What is the formula for voltage drop?<span class="arrow">▾</span></div>
+      <div class="faq-a">For DC and single-phase AC: <strong>V<sub>drop</sub> = 2 × L × I × R</strong>, where L is one-way length (m), I is current (A) and R is resistance per meter (Ω/m). The factor of 2 accounts for the round-trip through both conductors. For a balanced three-phase load: <strong>V<sub>drop</sub> = √3 × L × I × R</strong>.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What is the acceptable voltage drop percentage?<span class="arrow">▾</span></div>
+      <div class="faq-a">The NEC informational notes recommend no more than <strong>3%</strong> drop on a branch circuit and no more than <strong>5%</strong> combined for the feeder plus branch. European VDE guidelines are similar: 3% for lighting and 5% for general-purpose circuits. These are performance targets rather than hard code requirements, but exceeding them risks poor operation.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">How do I calculate wire size from voltage drop?<span class="arrow">▾</span></div>
+      <div class="faq-a">Pick the maximum acceptable drop (usually 3% of supply voltage), rearrange the formula to solve for the cross-section:<br><br><strong>A = (2 × ρ × L × I) / V<sub>drop_max</sub></strong> (single-phase)<br><br>Then round up to the next standard conductor size. This calculator does exactly that and suggests a safe minimum whenever your selected size exceeds 5%.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Why is voltage drop worse on long cable runs?<span class="arrow">▾</span></div>
+      <div class="faq-a">Voltage drop is directly proportional to length: double the run, double the drop at the same current and gauge. Long runs carry the same current the whole way, so the I·R loss accumulates linearly. For long distances the fix is a larger conductor, a higher supply voltage, or both — this is why DC transmission is always at very high voltage.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Is copper or aluminum wire better for long runs?<span class="arrow">▾</span></div>
+      <div class="faq-a">Copper has about 60% lower resistivity than aluminum (0.0175 vs 0.028 Ω·mm²/m), so for the same cross-section copper drops less voltage. Aluminum is lighter and cheaper per amp but needs a <strong>larger gauge</strong> — typically two AWG sizes larger — to match copper's drop. Aluminum is common in service entrances and long feeders where weight and cost matter most.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">How does three-phase voltage drop differ from single-phase?<span class="arrow">▾</span></div>
+      <div class="faq-a">A balanced three-phase load uses <strong>√3</strong> (≈1.732) instead of 2 as the multiplier, so for the same current, length and conductor the line-to-line drop is about <strong>13% lower</strong> than single-phase. The neutral carries no current in a balanced three-phase load, so the return path is effectively shared among the three lines.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What AWG wire do I need for 50 feet at 20A, 120V?<span class="arrow">▾</span></div>
+      <div class="faq-a">50 ft ≈ 15.24 m one-way. For a 3% limit on 120 V: V<sub>drop_max</sub> = 3.6 V. Required R = 3.6 / (2 × 15.24 × 20) ≈ 0.0059 Ω/m. Needed copper cross-section = 0.0175 / 0.0059 ≈ <strong>2.97 mm²</strong>, so <strong>4 mm² (≈ 12 AWG)</strong> copper keeps the drop safely below 3%.</div>
+    </div>
+  </section>
+
+  <!-- ── Related ── -->
+  <section>
+    <h2>Related Calculators</h2>
+    <div class="related-grid">
+      <a class="related-card" href="wire-gauge-calculator.html">
+        <span class="related-icon">🧵</span>
+        <div><div class="related-name">Wire Gauge</div><div class="related-desc">AWG &amp; mm² sizing</div></div>
+      </a>
+      <a class="related-card" href="wire-resistance-calculator.html">
+        <span class="related-icon">📏</span>
+        <div><div class="related-name">Wire Resistance</div><div class="related-desc">Ω per length</div></div>
+      </a>
+      <a class="related-card" href="watts-amps-calculator.html">
+        <span class="related-icon">⚡</span>
+        <div><div class="related-name">Watts to Amps</div><div class="related-desc">DC &amp; AC current</div></div>
+      </a>
+      <a class="related-card" href="power-calculator.html">
+        <span class="related-icon">🔋</span>
+        <div><div class="related-name">Power Calculator</div><div class="related-desc">DC power</div></div>
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <p>© 2026 Electronics-Calc · Free electronics calculators · <a href="/">Home</a> · <a href="/impressum.html">Impressum</a></p>
+</footer>
+
+<script>
+  let ctype = 'dc';      // 'dc' | 'ac1' | 'ac3'
+  let material = 'cu';   // 'cu' | 'al'
+
+  const RHO = { cu: 0.0175, al: 0.028 }; // Ω·mm²/m
+  const SIZES = [0.75, 1.0, 1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120];
+  const SQRT3 = Math.sqrt(3);
+
+  function setType(t, btn) {
+    ctype = t;
+    document.querySelectorAll('.mode-btn[data-type]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    calculate();
+  }
+
+  function setMaterial(m, btn) {
+    material = m;
+    document.querySelectorAll('.mode-btn[data-mat]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    calculate();
+  }
+
+  function fmt(x, d) {
+    if (!isFinite(x)) return '—';
+    return x.toFixed(d);
+  }
+
+  function factor() { return ctype === 'ac3' ? SQRT3 : 2; }
+
+  function vdrop(area, L, I) {
+    const R = RHO[material] / area;
+    return factor() * L * I * R;
+  }
+
+  function recommendSize(L, I, V) {
+    const maxDrop = V * 0.03; // aim for 3%
+    for (const a of SIZES) {
+      if (vdrop(a, L, I) <= maxDrop) return a;
+    }
+    return null;
+  }
+
+  function calculate() {
+    const box      = document.getElementById('resultBox');
+    const mainEl   = document.getElementById('resultMain');
+    const subEl    = document.getElementById('resultSub');
+    const badgeEl  = document.getElementById('resultBadge');
+    const recEl    = document.getElementById('recommend');
+    const errEl    = document.getElementById('errorMsg');
+
+    errEl.textContent = '';
+    recEl.textContent = '';
+    badgeEl.textContent = '';
+    box.classList.remove('ok','warn','bad');
+
+    const A = parseFloat(document.getElementById('area').value);
+    const L = parseFloat(document.getElementById('length').value);
+    const I = parseFloat(document.getElementById('current').value);
+    const V = parseFloat(document.getElementById('supply').value);
+
+    if (!A || isNaN(L) || L <= 0 || isNaN(I) || I <= 0 || isNaN(V) || V <= 0) {
+      box.classList.remove('show');
+      return;
+    }
+
+    const R = RHO[material] / A;
+    const Vd = factor() * L * I * R;
+    const pct = (Vd / V) * 100;
+
+    const typeLabel = ctype === 'dc' ? 'DC' : (ctype === 'ac1' ? 'AC 1-phase' : 'AC 3-phase');
+    const matLabel  = material === 'cu' ? 'Copper' : 'Aluminum';
+    const mult = ctype === 'ac3' ? '√3' : '2';
+
+    mainEl.textContent = `${fmt(Vd, 3)} V  (${fmt(pct, 2)} %)`;
+    subEl.innerHTML = `V<sub>drop</sub> = ${mult} × ${L} m × ${I} A × ${fmt(R, 5)} Ω/m &nbsp;·&nbsp; ${matLabel}, ${A} mm², ${typeLabel}`;
+
+    let status;
+    if (pct < 3) {
+      box.classList.add('ok');
+      badgeEl.textContent = 'Good — within NEC 3 % limit';
+      status = 'ok';
+    } else if (pct <= 5) {
+      box.classList.add('warn');
+      badgeEl.textContent = 'Acceptable — within NEC 5 % combined limit';
+      status = 'warn';
+    } else {
+      box.classList.add('bad');
+      badgeEl.textContent = 'Too high — exceeds 5 %';
+      status = 'bad';
+    }
+
+    if (pct > 5) {
+      const rec = recommendSize(L, I, V);
+      if (rec) {
+        recEl.textContent = `Recommended minimum: ${rec} mm² ${matLabel.toLowerCase()} (keeps drop under 3 %).`;
+      } else {
+        recEl.textContent = `No listed size keeps the drop under 3 %. Shorten the run or raise the supply voltage.`;
+      }
+    }
+
+    box.classList.add('show');
+  }
+
+  function toggleFaq(el) {
+    el.classList.toggle('open');
+    el.nextElementSibling.classList.toggle('show');
+  }
+
+  // Prefill a useful default
+  document.getElementById('length').value = 20;
+  document.getElementById('current').value = 16;
+  document.getElementById('supply').value = 230;
+  calculate();
+</script>
+</body>
+</html>
